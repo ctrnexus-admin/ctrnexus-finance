@@ -100,7 +100,7 @@ async function DashboardContent({ month, year }: { month: number, year: number }
       }
     }
 
-  let tableTransactions = [...monthTx]
+  let tableTransactions = monthTx.filter(t => !(t.amount === 0 && t.description.includes('Cancelado')))
   if (preview && !isCurrentMonthClosed) {
     const virtualTxs = preview.generated_transactions
       .filter(gtx => gtx.description.includes('Prestador'))

@@ -81,15 +81,15 @@ export function TransactionTable({ transactions, participants, categories }: Tra
 
   const getTypeColor = (type: string) => {
     switch(type) {
-      case 'receita': return 'bg-success/20 text-success border-success/30'
-      case 'despesa': return 'bg-destructive/20 text-destructive border-destructive/30'
-      case 'aporte': return 'bg-warning/20 text-warning border-warning/30'
-      case 'devolucao_aporte': return 'bg-info/20 text-blue-400 border-blue-400/30'
+      case 'receita': return 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+      case 'despesa': return 'bg-rose-500/15 text-rose-600 dark:text-rose-400 border-rose-500/20'
+      case 'aporte': return 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border-amber-500/20'
+      case 'devolucao_aporte': return 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/20'
       case 'imposto_nf':
       case 'inss':
-        return 'bg-secondary text-muted-foreground'
+        return 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
       case 'pro_labore':
-        return 'bg-accent/20 text-accent-foreground border-accent/30'
+        return 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700'
       default: return 'bg-secondary text-foreground'
     }
   }
@@ -136,8 +136,8 @@ export function TransactionTable({ transactions, participants, categories }: Tra
         const isVirtual = row.original.is_virtual
         return (
           <div className="flex items-center gap-2">
-            <span className="font-medium">{row.getValue('description')}</span>
-            {isVirtual && <span className="text-[10px] bg-accent text-accent-foreground px-1.5 py-0.5 rounded">Auto</span>}
+            <span className="font-medium text-sm md:text-base">{row.getValue('description')}</span>
+            {isVirtual && <span className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-500 px-2 py-0.5 rounded-full font-medium">Automático</span>}
           </div>
         )
       }
@@ -145,7 +145,7 @@ export function TransactionTable({ transactions, participants, categories }: Tra
     columnHelper.accessor('type', {
       header: 'Tipo',
       cell: info => (
-        <Badge variant="outline" className={getTypeColor(info.getValue())}>
+        <Badge variant="outline" className={`font-medium ${getTypeColor(info.getValue())}`}>
           {getTypeLabel(info.getValue())}
         </Badge>
       ),
@@ -156,7 +156,7 @@ export function TransactionTable({ transactions, participants, categories }: Tra
     }),
     columnHelper.accessor('amount', {
       header: () => <div className="text-right">Valor</div>,
-      cell: info => <div className="text-right font-medium">{formatCurrency(info.getValue())}</div>,
+      cell: info => <div className="text-right font-semibold text-sm md:text-base">{formatCurrency(info.getValue())}</div>,
     }),
     columnHelper.display({
       id: 'actions',
@@ -289,10 +289,9 @@ export function TransactionTable({ transactions, participants, categories }: Tra
           <TableBody>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map(row => (
-                <TableRow
-                  key={row.id}
+                <TableRow 
+                  key={row.id} 
                   data-state={row.getIsSelected() && "selected"}
-                  className={row.original.amount === 0 ? "opacity-50 line-through" : ""}
                 >
                   {row.getVisibleCells().map(cell => (
                     <TableCell key={cell.id}>
@@ -344,19 +343,19 @@ export function TransactionTable({ transactions, participants, categories }: Tra
                   </div>
                   <div className="flex flex-col gap-1.5">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm">{tx.description}</span>
-                      {tx.is_virtual && <span className="text-[10px] bg-accent text-accent-foreground px-1.5 py-0.5 rounded">Auto</span>}
+                      <span className="font-semibold text-sm md:text-base">{tx.description}</span>
+                      {tx.is_virtual && <span className="text-xs bg-slate-100 dark:bg-slate-800 text-slate-500 px-2 py-0.5 rounded-full font-medium">Automático</span>}
                     </div>
-                    <Badge variant="outline" className={`w-fit text-[10px] px-2 py-0 font-medium ${getTypeColor(tx.type)}`}>
+                    <Badge variant="outline" className={`w-fit text-xs px-2.5 py-0.5 font-medium ${getTypeColor(tx.type)}`}>
                       {getTypeLabel(tx.type)}
                     </Badge>
-                    <span className="text-xs text-muted-foreground">{formatDate(tx.date)}</span>
+                    <span className="text-xs text-muted-foreground font-medium">{formatDate(tx.date)}</span>
                   </div>
                 </div>
                 <div className="text-right shrink-0">
-                  <div className="font-semibold text-sm">{formatCurrency(tx.amount)}</div>
+                  <div className="font-semibold text-base">{formatCurrency(tx.amount)}</div>
                   {tx.participants?.name && (
-                    <div className="text-xs text-muted-foreground mt-1 truncate max-w-[100px] sm:max-w-[150px]">{tx.participants.name}</div>
+                    <div className="text-sm text-muted-foreground mt-1 truncate max-w-[100px] sm:max-w-[150px]">{tx.participants.name}</div>
                   )}
                 </div>
               </div>

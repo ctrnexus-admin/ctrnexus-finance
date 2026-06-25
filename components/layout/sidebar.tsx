@@ -8,6 +8,7 @@ import { logout } from '@/app/actions/auth'
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
+import { ThemeToggle } from '@/components/theme-toggle'
 
 const navItems = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -54,21 +55,24 @@ export function Sidebar() {
               href={item.href}
               title={isCollapsed ? item.label : undefined}
               className={cn(
-                "flex items-center rounded-md text-sm font-medium transition-colors",
-                isCollapsed ? "justify-center py-3" : "gap-3 px-3 py-2",
+                "flex items-center rounded-md text-base font-medium transition-colors",
+                isCollapsed ? "justify-center py-3" : "gap-3 px-3 py-2.5",
                 isActive 
                   ? 'bg-accent text-accent-foreground' 
                   : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
               )}
             >
-              <item.icon className="w-5 h-5 shrink-0" />
+              <item.icon className="w-5 h-5 md:w-6 md:h-6 shrink-0" />
               {!isCollapsed && <span className="whitespace-nowrap">{item.label}</span>}
             </Link>
           )
         })}
       </nav>
 
-      <div className="p-4 border-t border-border mt-auto overflow-hidden">
+      <div className="p-4 border-t border-border mt-auto flex flex-col gap-2 overflow-hidden">
+        <div className={cn("flex w-full", isCollapsed ? "justify-center" : "px-3")}>
+          <ThemeToggle isCollapsed={isCollapsed} />
+        </div>
         <button
           onClick={() => logout()}
           title={isCollapsed ? 'Sair' : undefined}
