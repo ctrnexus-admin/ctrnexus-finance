@@ -268,7 +268,7 @@ export function TransactionTable({ transactions, participants, categories }: Tra
         </div>
       )}
 
-      <div className="hidden md:block border rounded-md bg-card">
+      <div className="hidden xl:block border rounded-md bg-card">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map(headerGroup => (
@@ -313,7 +313,7 @@ export function TransactionTable({ transactions, participants, categories }: Tra
       </div>
 
       {/* --- MOBILE CARDS --- */}
-      <div className="flex items-center justify-between md:hidden pb-2 px-1">
+      <div className="flex items-center justify-between xl:hidden pb-2 px-1">
         <div className="flex items-center gap-2">
           <Checkbox
             id="mobile-select-all"
@@ -327,7 +327,7 @@ export function TransactionTable({ transactions, participants, categories }: Tra
         </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 md:hidden">
+      <div className="grid grid-cols-1 gap-3 xl:hidden">
         {table.getRowModel().rows.map(row => {
           const tx = row.original
           return (
