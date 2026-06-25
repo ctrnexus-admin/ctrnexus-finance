@@ -15,6 +15,8 @@ import { ExpenseCategoryChart } from '@/components/dashboard/expense-category-ch
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { createClient } from '@/lib/supabase/server'
 import { getCurrentUser } from '@/lib/dal/auth'
+import { Suspense } from 'react'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export const dynamic = 'force-dynamic'
 
@@ -24,6 +26,39 @@ export default async function DashboardPage(props: { searchParams: Promise<{ mon
   const month = searchParams.month ? parseInt(searchParams.month) : today.getMonth() + 1
   const year = searchParams.year ? parseInt(searchParams.year) : today.getFullYear()
 
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <h1 className="text-2xl font-bold tracking-tight">Planilha Financeira</h1>
+        <MonthFilter currentMonth={month} currentYear={year} />
+      </div>
+
+      <Suspense key={`${month}-${year}`} fallback={<DashboardSkeleton />}>
+        <DashboardContent month={month} year={year} />
+      </Suspense>
+    </div>
+  )
+}
+
+function DashboardSkeleton() {
+  return (
+    <div className="space-y-6 animate-pulse">
+      <Skeleton className="h-10 w-full md:max-w-[400px] rounded-xl" />
+      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+        <Skeleton className="h-32 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-xl" />
+        <Skeleton className="h-32 w-full rounded-xl" />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+         <Skeleton className="h-[350px] lg:col-span-2 w-full rounded-xl" />
+         <Skeleton className="h-[350px] w-full rounded-xl" />
+      </div>
+    </div>
+  )
+}
+
+async function DashboardContent({ month, year }: { month: number, year: number }) {
   // Fetch Data em paralelo
   const [metrics, monthTx, yearTx, participants, settings, closings, categories] = await Promise.all([
     getDashboardMetrics(month, year),
@@ -76,82 +111,46 @@ export default async function DashboardPage(props: { searchParams: Promise<{ mon
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-        <h1 className="text-2xl font-bold tracking-tight">Planilha Financeira</h1>
-        <MonthFilter currentMonth={month} currentYear={year} />
-      </div>
-
-      {/* --- DESKTOP LAYOUT --- */}
-      <div className="hidden md:flex flex-col space-y-6">
+    <Tabs defaultValue="visao-geral" className="w-full">
+      <TabsList className="w-full md:w-auto grid grid-cols-3 md:inline-grid bg-muted/50 p-1 rounded-xl mb-6">
+        <TabsTrigger value="visao-geral" className="rounded-lg text-sm md:text-base md:px-8">Geral</TabsTrigger>
+        <TabsTrigger value="simulador" className="rounded-lg text-sm md:text-base md:px-8">Simulador</TabsTrigger>
+        <TabsTrigger value="lancamentos" className="rounded-lg text-sm md:text-base md:px-8">Lançamentos</TabsTrigger>
+      </TabsList>
+      
+      <TabsContent value="visao-geral" className="space-y-6 animate-in fade-in-50 duration-500">
         <SummaryCards 
           receitas={metrics.receitas}
           despesas={metrics.despesas}
           caixaAcumulado={metrics.caixaAcumulado}
           aportesPendentes={metrics.aportesPendentes}
         />
-
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <IncomeExpenseChart monthTx={monthTx} yearTx={yearTx} />
           <ExpenseCategoryChart monthTx={monthTx} />
         </div>
-
-        <div className="pt-4">
-          <DynamicPreview 
-            month={month} 
-            year={year} 
-            initialPreview={preview} 
-            isClosed={isCurrentMonthClosed} 
-          />
-        </div>
-
-        <div className="flex justify-between items-center mt-8 mb-4">
+      </TabsContent>
+      
+      <TabsContent value="simulador" className="animate-in fade-in-50 duration-500">
+        <DynamicPreview 
+          month={month} 
+          year={year} 
+          initialPreview={preview} 
+          isClosed={isCurrentMonthClosed} 
+        />
+      </TabsContent>
+      
+      <TabsContent value="lancamentos" className="space-y-4 animate-in fade-in-50 duration-500">
+        <div className="flex justify-between items-center">
           <h2 className="text-xl font-semibold tracking-tight">Lançamentos do Mês</h2>
-          <TransactionForm participants={activeParticipants} categories={categories} />
+          <div className="hidden md:block">
+            <TransactionForm participants={activeParticipants} categories={categories} />
+          </div>
         </div>
-
         <TransactionTable transactions={tableTransactions} participants={activeParticipants} categories={categories} />
-      </div>
-
-      {/* --- MOBILE LAYOUT (Tabs) --- */}
-      <div className="md:hidden">
-        <Tabs defaultValue="visao-geral" className="w-full">
-          <TabsList className="w-full grid grid-cols-3 bg-muted/50 p-1 rounded-xl mb-6">
-            <TabsTrigger value="visao-geral" className="rounded-lg text-xs">Geral</TabsTrigger>
-            <TabsTrigger value="simulador" className="rounded-lg text-xs">Simulador</TabsTrigger>
-            <TabsTrigger value="lancamentos" className="rounded-lg text-xs">Lançamentos</TabsTrigger>
-          </TabsList>
-          
-          <TabsContent value="visao-geral" className="space-y-6">
-            <SummaryCards 
-              receitas={metrics.receitas}
-              despesas={metrics.despesas}
-              caixaAcumulado={metrics.caixaAcumulado}
-              aportesPendentes={metrics.aportesPendentes}
-            />
-            <div className="flex flex-col gap-4">
-              <IncomeExpenseChart monthTx={monthTx} yearTx={yearTx} />
-              <ExpenseCategoryChart monthTx={monthTx} />
-            </div>
-          </TabsContent>
-          
-          <TabsContent value="simulador">
-            <DynamicPreview 
-              month={month} 
-              year={year} 
-              initialPreview={preview} 
-              isClosed={isCurrentMonthClosed} 
-            />
-          </TabsContent>
-          
-          <TabsContent value="lancamentos" className="space-y-4">
-            <h2 className="text-lg font-semibold tracking-tight">Lançamentos do Mês</h2>
-            <TransactionTable transactions={tableTransactions} participants={activeParticipants} categories={categories} />
-          </TabsContent>
-        </Tabs>
-
+        
         {/* FAB on Mobile */}
-        <div className="fixed bottom-20 right-4 z-50">
+        <div className="fixed bottom-20 right-4 z-50 md:hidden">
           <TransactionForm 
             participants={activeParticipants} 
             categories={categories} 
@@ -162,7 +161,7 @@ export default async function DashboardPage(props: { searchParams: Promise<{ mon
             }
           />
         </div>
-      </div>
-    </div>
+      </TabsContent>
+    </Tabs>
   )
 }
