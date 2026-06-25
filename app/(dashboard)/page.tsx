@@ -42,17 +42,26 @@ export default async function DashboardPage(props: { searchParams: Promise<{ mon
 
 function DashboardSkeleton() {
   return (
-    <div className="space-y-6 animate-pulse">
-      <Skeleton className="h-10 w-full md:max-w-[400px] rounded-xl" />
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Skeleton className="h-32 w-full rounded-xl" />
-        <Skeleton className="h-32 w-full rounded-xl" />
-        <Skeleton className="h-32 w-full rounded-xl" />
-        <Skeleton className="h-32 w-full rounded-xl" />
+    <div className="w-full">
+      {/* Fake TabsList */}
+      <div className="w-full md:w-auto inline-grid grid-cols-3 bg-muted/50 p-1 rounded-xl mb-6">
+        <Skeleton className="h-8 md:h-10 rounded-lg" />
+        <Skeleton className="h-8 md:h-10 rounded-lg bg-transparent" />
+        <Skeleton className="h-8 md:h-10 rounded-lg bg-transparent" />
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-         <Skeleton className="h-[350px] lg:col-span-2 w-full rounded-xl" />
-         <Skeleton className="h-[350px] w-full rounded-xl" />
+      
+      {/* Fake Geral Tab Content */}
+      <div className="space-y-6">
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Skeleton className="h-[120px] w-full rounded-xl" />
+          <Skeleton className="h-[120px] w-full rounded-xl" />
+          <Skeleton className="h-[120px] w-full rounded-xl" />
+          <Skeleton className="h-[120px] w-full rounded-xl" />
+        </div>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+           <Skeleton className="h-[350px] lg:col-span-2 w-full rounded-xl" />
+           <Skeleton className="h-[350px] w-full rounded-xl" />
+        </div>
       </div>
     </div>
   )
