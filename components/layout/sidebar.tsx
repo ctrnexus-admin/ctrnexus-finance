@@ -25,16 +25,18 @@ export function Sidebar() {
       "z-20 border-r border-border bg-card/50 backdrop-blur-sm hidden md:flex flex-col h-screen sticky top-0 transition-all duration-300 relative group",
       isCollapsed ? "w-20" : "w-64"
     )}>
-      <Button
-        variant="outline"
-        size="icon"
-        onClick={() => setIsCollapsed(!isCollapsed)}
-        className="absolute -right-4 top-6 h-8 w-8 rounded-full border shadow-md bg-background hidden md:flex z-50 text-muted-foreground hover:text-foreground"
-      >
-        {isCollapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}
-      </Button>
+      <div className={cn("flex w-full pt-4 px-4", isCollapsed ? "justify-center" : "justify-end")}>
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={() => setIsCollapsed(!isCollapsed)}
+          className="h-8 w-8 text-muted-foreground hover:text-foreground hidden md:flex"
+        >
+          {isCollapsed ? <PanelLeftOpen className="h-5 w-5" /> : <PanelLeftClose className="h-5 w-5" />}
+        </Button>
+      </div>
 
-      <div className={cn("p-6 flex items-center", isCollapsed ? "justify-center" : "gap-2")}>
+      <div className={cn("px-6 pb-6 pt-2 flex items-center", isCollapsed ? "justify-center" : "gap-2")}>
         <Image src="/ctrlogo.avif" alt="CTR Nexus" width={100} height={100} className="w-10 h-10 object-contain shrink-0" unoptimized />
         {!isCollapsed && (
           <h1 className="text-md font-semibold tracking-tight text-foreground whitespace-nowrap overflow-hidden">
