@@ -6,11 +6,10 @@ Nesta estratégia (Clone Espelhado), **você terá temporariamente dois reposit�
 
 ---
 
-## Passo 1: Preparação da Vercel Atual (Backup)
+## Passo 1: Preparação (Backup da Vercel e Arquivos Locais)
 Antes de mexer no Git, garanta que você não vai perder configurações importantes.
-1. Acesse o painel da **Vercel** atual.
-2. Vá em **Settings > Environment Variables** do projeto.
-3. Copie todas as variáveis de ambiente (chaves do Supabase, URLs, etc) para um bloco de notas seguro.
+1. **Vercel:** Acesse o painel da Vercel atual, vá em **Settings > Environment Variables** e copie todas as variáveis (chaves do Supabase, URLs) para um bloco de notas seguro.
+2. **Arquivos Locais (Agentes e Contexto):** Lembre-se que o clone espelhado só copia o que está **comitado**. Se você tem arquivos de configuração de IA (como `.gemini`, pastas `.agents`, `skills/` locais ou arquivos ignorados no `.gitignore`) que nunca foram subidos pro GitHub, faça uma cópia dessas pastas agora para outro lugar do seu computador. Você precisará colar elas no novo repositório depois.
 
 ## Passo 2: Criar o Novo Repositório no GitHub
 1. Faça login no GitHub com a sua nova conta (`pdmoura`).
@@ -32,7 +31,7 @@ Se quiser garantir que **todos os commits antigos** troquem de nome e e-mail par
 git filter-branch -f --env-filter '
     OLD_EMAIL="santidevup07@gmail.com"
     CORRECT_NAME="pdmoura"
-    CORRECT_EMAIL="seu_email_pdmoura@dominio.com"
+    CORRECT_EMAIL="sudwarriormoura@gmail.com"
     
     if [ "$GIT_COMMITTER_EMAIL" = "$OLD_EMAIL" ]
     then
@@ -55,7 +54,16 @@ Agora você vai "empurrar" todo esse histórico (reescrito ou não) para o repos
 git push --mirror https://github.com/pdmoura/ctrnexus-finance.git
 ```
 
-**Pronto! O GitHub da conta nova já tem todo o código.** Você já pode apagar essa pasta `.git` espelhada do seu computador, ela não serve mais.
+**Pronto! O GitHub da conta nova já tem todo o código.** 
+
+## Passo 5.5: Restaurando Contexto Local (Agentes)
+Se você tem arquivos de agentes ou contexto que **não estavam no Git** (que você salvou no Passo 1), agora é a hora de clonar o repositório novo na sua área de trabalho normal:
+```bash
+git clone https://github.com/pdmoura/ctrnexus-finance.git
+```
+Entre na pasta nova e **cole** todas aquelas pastas de agentes, configurações e arquivos locais que você fez backup. Agora seu ambiente local está perfeito e idêntico ao antigo.
+
+Você já pode apagar a pasta `.git` espelhada e também a pasta do projeto antigo original do seu computador, elas não servem mais.
 
 ## Passo 6: Subindo o Projeto na Nova Vercel
 1. Faça login na Vercel com a conta conectada ao `pdmoura`.
