@@ -78,3 +78,30 @@ Como tudo está rodando perfeitamente na conta nova, você já pode limpar a cas
 2. Vá no **GitHub antigo** (`ctrnexus-admin`), acesse **Settings > Danger Zone** no repositório e exclua o repositório original.
 
 A partir desse momento, a migração está totalmente concluída e independente!
+
+---
+
+# Estratégia Alternativa (Migração Mantendo a Mesma Pasta Local)
+
+Se você tem um repositório (com várias branches) e **deseja continuar usando a mesmíssima pasta no seu computador** (preservando todos os seus arquivos não comitados, `.gemini`, pastas `.agents`, etc) sem precisar clonar novamente, siga este fluxo:
+
+## 1. Reescrever o Histórico Localmente
+Abra o terminal **dentro da pasta do repositório antigo** que você já tem. Rode o script de `git filter-branch` (mostrado no Passo 4 acima) com suas novas credenciais. O Git reescreverá todas as branches locais ali mesmo.
+
+## 2. Preparar o Novo Destino
+Vá no GitHub com a sua nova conta (`pdmoura`) e crie um repositório **totalmente vazio**. Copie a URL dele.
+
+## 3. Desplugar e Plugar (Troca de Remote)
+Ainda no terminal da sua pasta local, remova a conexão com o repositório antigo e aponte para o novo:
+```bash
+git remote set-url origin https://github.com/pdmoura/nome-do-repo.git
+```
+
+## 4. Enviar Tudo para o GitHub Novo
+Como o seu repositório local tem várias branches e todas foram reescritas, você deve forçar o envio de tudo para a nova URL:
+```bash
+git push --force --all origin
+git push --force --tags origin
+```
+
+**Pronto!** O seu GitHub novo recebeu todo o projeto, e a sua pasta local continuou intacta, sem perder nenhuma configuração de agentes. Você já pode configurar a Vercel nova e apagar o repositório do GitHub antigo.
